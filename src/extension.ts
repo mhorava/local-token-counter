@@ -1,5 +1,10 @@
 import * as vscode from "vscode";
 
+import {
+  canCountTextContent,
+  canCountTextLength
+} from "./contentPolicy";
+import type { CountabilityDecision, TextScope } from "./contentPolicy";
 import { readCounterConfig } from "./config";
 import {
   SUPPORTED_ENCODINGS,
@@ -13,6 +18,16 @@ interface TextToCount {
   readonly text: string;
   readonly scope: "file" | "selection";
 }
+
+type TextToCountDecision =
+  | {
+      readonly ok: true;
+      readonly value: TextToCount;
+    }
+  | {
+      readonly ok: false;
+      readonly message: string;
+    };
 
 interface CounterSourcePick extends vscode.QuickPickItem {
   readonly mode: CountingMode;
@@ -84,8 +99,16 @@ class LocalTokenCounterController implements vscode.Disposable {
       return;
     }
 
+    const textDecision = getFullDocumentTextToCount(editor.document, config);
+
+    if (!textDecision.ok) {
+      void vscode.window.showInformationMessage(`Local Token Counter: ${textDecision.message}`);
+      this.updateStatusBar();
+      return;
+    }
+
     try {
-      const result = countTokens(editor.document.getText(), config);
+      const result = countTokens(textDecision.value.text, config);
       void vscode.window.showInformationMessage(formatMessage("Active file", result, config));
       this.updateStatusBar();
     } catch {
@@ -102,13 +125,6 @@ class LocalTokenCounterController implements vscode.Disposable {
       return;
     }
 
-    const selectedText = getSelectedText(editor);
-
-    if (selectedText.length === 0) {
-      void vscode.window.showInformationMessage("Local Token Counter: no selected text.");
-      return;
-    }
-
     const config = readCounterConfig();
     const decision = canCountDocument(editor.document, config);
 
@@ -117,8 +133,21 @@ class LocalTokenCounterController implements vscode.Disposable {
       return;
     }
 
+    const textDecision = getSelectionTextToCount(editor, config);
+
+    if (!textDecision.ok && textDecision.message === "No selected text.") {
+      void vscode.window.showInformationMessage("Local Token Counter: no selected text.");
+      return;
+    }
+
+    if (!textDecision.ok) {
+      void vscode.window.showInformationMessage(`Local Token Counter: ${textDecision.message}`);
+      this.updateStatusBar();
+      return;
+    }
+
     try {
-      const result = countTokens(selectedText, config);
+      const result = countTokens(textDecision.value.text, config);
       void vscode.window.showInformationMessage(formatMessage("Selection", result, config));
       this.updateStatusBar();
     } catch {
@@ -184,7 +213,16 @@ class LocalTokenCounterController implements vscode.Disposable {
     }
 
     try {
-      const textToCount = getTextToCount(editor, config);
+      const textDecision = getTextToCount(editor, config);
+
+      if (!textDecision.ok) {
+        statusBarItem.text = "$(symbol-number) Tokens: skipped";
+        statusBarItem.tooltip = `${textDecision.message}\n\n${PRIVACY_SUMMARY}`;
+        statusBarItem.show();
+        return;
+      }
+
+      const textToCount = textDecision.value;
       const result = countTokens(textToCount.text, config);
       statusBarItem.text = formatStatusText(result.tokenCount, textToCount.scope);
       statusBarItem.tooltip = formatTooltip(result, config, textToCount.scope);
@@ -216,19 +254,67 @@ class LocalTokenCounterController implements vscode.Disposable {
   }
 }
 
-function getTextToCount(editor: vscode.TextEditor, config: CounterConfig): TextToCount {
-  const selectedText = config.countSelections ? getSelectedText(editor) : "";
+function getTextToCount(editor: vscode.TextEditor, config: CounterConfig): TextToCountDecision {
+  if (config.countSelections && hasSelectedText(editor)) {
+    return getSelectionTextToCount(editor, config);
+  }
 
-  if (selectedText.length > 0) {
+  return getFullDocumentTextToCount(editor.document, config);
+}
+
+function getFullDocumentTextToCount(document: vscode.TextDocument, config: CounterConfig): TextToCountDecision {
+  const lengthDecision = canCountTextLength(getDocumentLength(document), config.maxFileCharCount, "file");
+
+  if (!lengthDecision.ok) {
+    return countabilityToTextDecision(lengthDecision);
+  }
+
+  return buildTextDecision(document.getText(), "file");
+}
+
+function getSelectionTextToCount(editor: vscode.TextEditor, config: CounterConfig): TextToCountDecision {
+  const selectedText = getSelectedText(editor);
+
+  if (selectedText.length === 0) {
     return {
-      text: selectedText,
-      scope: "selection"
+      ok: false,
+      message: "No selected text."
     };
   }
 
+  const lengthDecision = canCountTextLength(selectedText.length, config.maxFileCharCount, "selection");
+
+  if (!lengthDecision.ok) {
+    return countabilityToTextDecision(lengthDecision);
+  }
+
+  return buildTextDecision(selectedText, "selection");
+}
+
+function buildTextDecision(text: string, scope: TextScope): TextToCountDecision {
+  const contentDecision = canCountTextContent(text, scope);
+
+  if (!contentDecision.ok) {
+    return countabilityToTextDecision(contentDecision);
+  }
+
   return {
-    text: editor.document.getText(),
-    scope: "file"
+    ok: true,
+    value: {
+      text,
+      scope
+    }
+  };
+}
+
+function countabilityToTextDecision(decision: CountabilityDecision): TextToCountDecision {
+  if (decision.ok) {
+    throw new Error("Expected a skipped countability decision.");
+  }
+
+  return {
+    ok: false,
+    message: decision.message
   };
 }
 
@@ -239,12 +325,21 @@ function getSelectedText(editor: vscode.TextEditor): string {
     .join("\n");
 }
 
+function hasSelectedText(editor: vscode.TextEditor): boolean {
+  return editor.selections.some((selection) => !selection.isEmpty);
+}
+
 function getUpdateDelay(document: vscode.TextDocument | undefined, config: CounterConfig): number {
   if (document === undefined) {
     return config.debounceMs;
   }
 
-  return document.getText().length >= config.largeFileCharThreshold ? config.largeFileDebounceMs : config.debounceMs;
+  return getDocumentLength(document) >= config.largeFileCharThreshold ? config.largeFileDebounceMs : config.debounceMs;
+}
+
+function getDocumentLength(document: vscode.TextDocument): number {
+  const lastLine = document.lineAt(document.lineCount - 1);
+  return document.offsetAt(lastLine.range.end);
 }
 
 function buildCounterSourcePicks(config: CounterConfig): CounterSourcePick[] {

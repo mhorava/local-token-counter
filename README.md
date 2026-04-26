@@ -17,6 +17,8 @@ This extension counts the text you are viewing with an OpenAI-compatible tokeniz
 
 Literal tokenizer control strings in files, such as `<|endoftext|>`, are counted as ordinary file text. This keeps documentation, fixtures, and tokenizer-related source files countable instead of treating those strings as special prompt markers.
 
+Very large files and binary-like buffers are skipped automatically to keep the editor responsive. You can raise or lower the automatic file-size limit with `localTokenCounter.maxFileCharCount`.
+
 ## Features
 
 - Status bar token count for the active file.
@@ -89,6 +91,7 @@ The package should contain only the compiled extension, production dependencies 
 - `localTokenCounter.debounceMs`: update delay for normal files.
 - `localTokenCounter.largeFileDebounceMs`: update delay for large files.
 - `localTokenCounter.largeFileCharThreshold`: character threshold for large-file debounce.
+- `localTokenCounter.maxFileCharCount`: maximum UTF-16 code units counted automatically for a full file or selection.
 
 ## Dependency Notes
 

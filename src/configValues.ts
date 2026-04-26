@@ -31,6 +31,7 @@ export interface CounterConfig {
   readonly debounceMs: number;
   readonly largeFileDebounceMs: number;
   readonly largeFileCharThreshold: number;
+  readonly maxFileCharCount: number;
 }
 
 export const DEFAULT_COUNTER_CONFIG: CounterConfig = {
@@ -43,7 +44,8 @@ export const DEFAULT_COUNTER_CONFIG: CounterConfig = {
   displayOnRightSide: false,
   debounceMs: 120,
   largeFileDebounceMs: 450,
-  largeFileCharThreshold: 60000
+  largeFileCharThreshold: 60000,
+  maxFileCharCount: 2000000
 };
 
 export function getActiveEncoding(config: CounterConfig): SupportedEncoding {

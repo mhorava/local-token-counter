@@ -108,6 +108,12 @@
           "default": 60000,
           "minimum": 1000,
           "description": "Character count threshold used to apply the large-file debounce interval."
+        },
+        "localTokenCounter.maxFileCharCount": {
+          "type": "number",
+          "default": 2000000,
+          "minimum": 1000,
+          "description": "Maximum UTF-16 code units to count automatically for a full file or selection."
         }
       }
     }

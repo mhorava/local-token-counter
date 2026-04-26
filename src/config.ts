@@ -37,6 +37,12 @@ export function readCounterConfig(): CounterConfig {
       "largeFileCharThreshold",
       DEFAULT_COUNTER_CONFIG.largeFileCharThreshold,
       1000
+    ),
+    maxFileCharCount: readMinimumNumber(
+      config,
+      "maxFileCharCount",
+      DEFAULT_COUNTER_CONFIG.maxFileCharCount,
+      1000
     )
   };
 }
