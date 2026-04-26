@@ -129,7 +129,9 @@ Why this dependency:
 
 Tradeoff:
 
-- `tiktoken` ships a WASM tokenizer. This should be verified in the Extension Development Host and again before packaging a `.vsix`.
+- `tiktoken` ships a WASM tokenizer. The WASM module is loaded from the installed package by the extension host and does not give the extension any additional file, network, shell, or environment access.
+- The extension intentionally imports the package root, not `tiktoken/load`. `tiktoken/load` can fetch tokenizer data and must not be introduced without a separate privacy review.
+- Any tokenizer dependency update must re-run `npm run release:check`, inspect `npm ls --all`, and review `npx --yes @vscode/vsce ls` because production dependency files can change between versions.
 
 Fallback if WASM packaging becomes a problem:
 
