@@ -22,3 +22,16 @@ The extension must not:
 ## Dependency Review
 
 Dependency additions or upgrades are treated as security-relevant changes. They should be exact-pinned, audited, and reviewed for package metadata, license, maintainers, dependency tree, package contents, and runtime behavior before release.
+
+Current runtime dependency:
+
+- `tiktoken@1.0.22`
+
+Current development dependencies:
+
+- `@types/node@22.15.3`
+- `@types/vscode@1.80.0`
+- `@vscode/vsce@2.25.0`
+- `typescript@5.8.3`
+
+Before publishing, run `npm run release:check`, `npm audit`, and `npm ls --all`, then review package contents with the pinned local `vsce` tool.
