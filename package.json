@@ -3,9 +3,25 @@
   "displayName": "Local Token Counter",
   "description": "Local-first token counting for the active file or selection in Cursor and VS Code.",
   "version": "0.0.1",
-  "publisher": "local",
+  "publisher": "mhorava",
   "license": "MIT",
-  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mhorava/local-token-counter.git"
+  },
+  "homepage": "https://github.com/mhorava/local-token-counter",
+  "bugs": {
+    "url": "https://github.com/mhorava/local-token-counter/issues"
+  },
+  "qna": "false",
+  "keywords": [
+    "tokens",
+    "tokenizer",
+    "tiktoken",
+    "openai",
+    "cursor",
+    "local"
+  ],
   "engines": {
     "vscode": "^1.80.0"
   },

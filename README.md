@@ -145,3 +145,7 @@ Tradeoff:
 Fallback if WASM packaging becomes a problem:
 
 - `js-tiktoken@1.0.21`, with `base64-js@1.5.1` pinned via lockfile. This has a larger JavaScript footprint and one runtime dependency, so it is not the default.
+
+## Support
+
+Use [GitHub Issues](https://github.com/mhorava/local-token-counter/issues) for bug reports and support requests. Do not include private file contents in public issues.
