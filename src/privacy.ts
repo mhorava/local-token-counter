@@ -12,7 +12,7 @@ export type CountDecision =
     };
 
 export const PRIVACY_SUMMARY =
-  "Local Token Counter reads editor text in the extension host, counts locally, and sends no file content to APIs.";
+  "This extension counts tokens locally and does not transmit file content. Cursor or VS Code may have unrelated data handling.";
 
 export function canCountDocument(document: vscode.TextDocument, config: CounterConfig): CountDecision {
   const scheme = document.uri.scheme;
@@ -33,6 +33,6 @@ export function canCountDocument(document: vscode.TextDocument, config: CounterC
 
   return {
     ok: false,
-    reason: `URI scheme "${scheme}" is skipped by default for privacy. Enable non-file schemes to count it.`
+    reason: `URI scheme "${scheme}" is skipped by default. Enable non-file schemes to count git, virtual, remote, or generated documents.`
   };
 }

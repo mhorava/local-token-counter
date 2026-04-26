@@ -172,7 +172,7 @@ class LocalTokenCounterController implements vscode.Disposable {
     const currentConfig = readCounterConfig();
     const picked = await vscode.window.showQuickPick(buildCounterSourcePicks(currentConfig), {
       title: "Choose local token counter source",
-      placeHolder: "OpenAI-compatible encodings are counted locally. No file content is sent anywhere."
+      placeHolder: "OpenAI-compatible encodings are counted locally by this extension."
     });
 
     if (picked === undefined) {

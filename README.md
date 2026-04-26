@@ -6,8 +6,10 @@ The first version is intentionally local-only:
 
 - File contents are read from the editor extension host.
 - Token counts are computed locally with `tiktoken`.
-- No file contents, selections, telemetry, or usage data are sent to external APIs.
+- This extension does not transmit file contents, selections, telemetry, or usage data.
 - Non-file URI schemes such as `git:` and virtual documents are skipped by default.
+
+Cursor or VS Code may have unrelated features with their own data handling. This privacy statement describes only Local Token Counter.
 
 ## Why Counts May Differ From Cursor
 
