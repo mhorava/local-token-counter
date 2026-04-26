@@ -11,6 +11,15 @@ The first version is intentionally local-only:
 
 Cursor or VS Code may have unrelated features with their own data handling. This privacy statement describes only Local Token Counter.
 
+## Runtime Posture
+
+Local Token Counter's runtime design is intentionally narrow:
+
+- It reads text from the active editor or explicit selections through VS Code APIs.
+- It tokenizes that text locally in the extension host.
+- It does not execute workspace code, run shell commands, write files, create output logs, or send file content over the network.
+- Release checks scan the source for forbidden network, logging, environment, and dynamic-code APIs so this posture does not drift silently.
+
 ## Why Counts May Differ From Cursor
 
 Cursor does not expose a single stable tokenizer for extensions. Actual Cursor requests can include hidden context such as rules, chat history, neighboring files, recent edits, tool results, or model-specific prompt wrappers.
