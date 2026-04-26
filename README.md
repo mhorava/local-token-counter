@@ -149,3 +149,5 @@ Fallback if WASM packaging becomes a problem:
 ## Support
 
 Use [GitHub Issues](https://github.com/mhorava/local-token-counter/issues) for bug reports and support requests. Do not include private file contents in public issues.
+
+For security issues, use GitHub's private vulnerability reporting / Security Advisories for the repository. Do not disclose suspected vulnerabilities publicly until they have been reviewed.
