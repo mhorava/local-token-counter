@@ -140,6 +140,8 @@ The release gate uses the exact-pinned local `@vscode/vsce` dev dependency so pa
 
 Use `npm run package:vsix` and `npm run publish:marketplace` instead of invoking `vsce package` or `vsce publish` directly. The direct `vsce` commands run `vscode:prepublish`, but the project scripts also run the package-file boundary check before packaging or publishing.
 
+The release gate also checks root `.vsix` artifacts. Delete stale packages before final packaging; only the current `${name}-${version}.vsix` filename is allowed in the repository root.
+
 ## Workspace Trust And Remote Workspaces
 
 Local Token Counter declares support for untrusted workspaces because it only reads editor text for local token counting. It does not execute workspace code, write files, or transmit file content.
