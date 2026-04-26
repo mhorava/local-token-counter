@@ -28,6 +28,15 @@ describe("tokenizer", () => {
     assert.equal(result.encoding, "cl100k_base");
   });
 
+  it("treats literal tokenizer special tokens as ordinary file text", () => {
+    const text = "docs mention <|endoftext|> and <|im_start|> markers";
+    const result = countTokens(text, DEFAULT_COUNTER_CONFIG);
+
+    assert.equal(result.characterCount, text.length);
+    assert.equal(result.encoding, "cl100k_base");
+    assert.ok(result.tokenCount > 0);
+  });
+
   it("maps supported OpenAI models to o200k_base for local counting", () => {
     assert.equal(getEncodingForModel("gpt-4o-mini"), "o200k_base");
     assert.equal(getEncodingForModel("gpt-5"), "o200k_base");

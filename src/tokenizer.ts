@@ -14,7 +14,7 @@ export interface TokenCountResult {
 export function countTokens(text: string, config: CounterConfig): TokenCountResult {
   const encoding = getActiveEncoding(config);
   const encoder = getCachedEncoder(encoding);
-  const tokens = encoder.encode(text);
+  const tokens = encoder.encode_ordinary(text);
 
   return {
     tokenCount: tokens.length,

@@ -15,6 +15,8 @@ Cursor does not expose a single stable tokenizer for extensions. Actual Cursor r
 
 This extension counts the text you are viewing with an OpenAI-compatible tokenizer. It is useful for estimating file and selection size, not for reconstructing Cursor's full prompt.
 
+Literal tokenizer control strings in files, such as `<|endoftext|>`, are counted as ordinary file text. This keeps documentation, fixtures, and tokenizer-related source files countable instead of treating those strings as special prompt markers.
+
 ## Features
 
 - Status bar token count for the active file.

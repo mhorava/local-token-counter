@@ -19,6 +19,9 @@ interface CounterSourcePick extends vscode.QuickPickItem {
   readonly value: SupportedEncoding | SupportedModel;
 }
 
+const TOKEN_COUNT_FAILED_MESSAGE =
+  "Local Token Counter: token counting failed. The tokenizer could not process this text.";
+
 export function activate(context: vscode.ExtensionContext): void {
   const controller = new LocalTokenCounterController();
 
@@ -81,9 +84,14 @@ class LocalTokenCounterController implements vscode.Disposable {
       return;
     }
 
-    const result = countTokens(editor.document.getText(), config);
-    void vscode.window.showInformationMessage(formatMessage("Active file", result, config));
-    this.updateStatusBar();
+    try {
+      const result = countTokens(editor.document.getText(), config);
+      void vscode.window.showInformationMessage(formatMessage("Active file", result, config));
+      this.updateStatusBar();
+    } catch {
+      void vscode.window.showWarningMessage(TOKEN_COUNT_FAILED_MESSAGE);
+      this.updateStatusBar();
+    }
   }
 
   public countSelection(): void {
@@ -109,9 +117,14 @@ class LocalTokenCounterController implements vscode.Disposable {
       return;
     }
 
-    const result = countTokens(selectedText, config);
-    void vscode.window.showInformationMessage(formatMessage("Selection", result, config));
-    this.updateStatusBar();
+    try {
+      const result = countTokens(selectedText, config);
+      void vscode.window.showInformationMessage(formatMessage("Selection", result, config));
+      this.updateStatusBar();
+    } catch {
+      void vscode.window.showWarningMessage(TOKEN_COUNT_FAILED_MESSAGE);
+      this.updateStatusBar();
+    }
   }
 
   public async chooseCounterSource(): Promise<void> {
@@ -177,9 +190,9 @@ class LocalTokenCounterController implements vscode.Disposable {
       statusBarItem.tooltip = formatTooltip(result, config, textToCount.scope);
       statusBarItem.command = "localTokenCounter.chooseCounterSource";
       statusBarItem.show();
-    } catch (error) {
+    } catch {
       statusBarItem.text = "$(error) Token count failed";
-      statusBarItem.tooltip = error instanceof Error ? error.message : "Unknown token counting error.";
+      statusBarItem.tooltip = TOKEN_COUNT_FAILED_MESSAGE;
       statusBarItem.show();
     }
   }
