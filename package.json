@@ -1,0 +1,131 @@
+{
+  "name": "local-token-counter",
+  "displayName": "Local Token Counter",
+  "description": "Local-first token counting for the active file or selection in Cursor and VS Code.",
+  "version": "0.0.1",
+  "publisher": "local",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/src/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "localTokenCounter.countActiveFile",
+        "title": "Local Token Counter: Count Active File"
+      },
+      {
+        "command": "localTokenCounter.countSelection",
+        "title": "Local Token Counter: Count Selection"
+      },
+      {
+        "command": "localTokenCounter.chooseCounterSource",
+        "title": "Local Token Counter: Choose Counter Source"
+      }
+    ],
+    "configuration": {
+      "title": "Local Token Counter",
+      "properties": {
+        "localTokenCounter.countingMode": {
+          "type": "string",
+          "enum": [
+            "encoding",
+            "model"
+          ],
+          "default": "encoding",
+          "description": "Whether to count using a raw OpenAI encoding or a model-to-encoding mapping."
+        },
+        "localTokenCounter.encoding": {
+          "type": "string",
+          "enum": [
+            "gpt2",
+            "r50k_base",
+            "p50k_base",
+            "p50k_edit",
+            "cl100k_base",
+            "o200k_base"
+          ],
+          "default": "cl100k_base",
+          "description": "OpenAI-compatible tokenizer encoding used when countingMode is encoding."
+        },
+        "localTokenCounter.model": {
+          "type": "string",
+          "enum": [
+            "gpt-4o-mini",
+            "gpt-4o",
+            "gpt-4.1-mini",
+            "gpt-4.1",
+            "gpt-5-mini",
+            "gpt-5"
+          ],
+          "default": "gpt-4o-mini",
+          "description": "OpenAI-compatible model mapping used when countingMode is model."
+        },
+        "localTokenCounter.countSelections": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show token counts for selected text instead of the full document when a selection is active."
+        },
+        "localTokenCounter.countUntitled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Count tokens for untitled editors."
+        },
+        "localTokenCounter.countNonFileSchemes": {
+          "type": "boolean",
+          "default": false,
+          "description": "Count tokens for non-file URI schemes such as git, remote, or virtual documents."
+        },
+        "localTokenCounter.displayOnRightSide": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show the status bar item on the right side instead of the left."
+        },
+        "localTokenCounter.debounceMs": {
+          "type": "number",
+          "default": 120,
+          "minimum": 0,
+          "maximum": 5000,
+          "description": "Debounce interval for normal files, in milliseconds."
+        },
+        "localTokenCounter.largeFileDebounceMs": {
+          "type": "number",
+          "default": 450,
+          "minimum": 0,
+          "maximum": 10000,
+          "description": "Debounce interval for files above the large-file threshold, in milliseconds."
+        },
+        "localTokenCounter.largeFileCharThreshold": {
+          "type": "number",
+          "default": 60000,
+          "minimum": 1000,
+          "description": "Character count threshold used to apply the large-file debounce interval."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "npm run compile && node --test \"out/test/**/*.test.js\"",
+    "audit": "npm audit",
+    "audit:prod": "npm audit --omit=dev",
+    "vscode:prepublish": "npm run compile"
+  },
+  "dependencies": {
+    "tiktoken": "1.0.22"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.3",
+    "@types/vscode": "1.90.0",
+    "typescript": "5.8.3"
+  }
+}

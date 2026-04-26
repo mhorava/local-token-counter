@@ -1,0 +1,95 @@
+# Local Token Counter
+
+Local Token Counter is a Cursor/VS Code extension that counts tokens for the active editor or current selection using OpenAI-compatible tokenizers.
+
+The first version is intentionally local-only:
+
+- File contents are read from the editor extension host.
+- Token counts are computed locally with `tiktoken`.
+- No file contents, selections, telemetry, or usage data are sent to external APIs.
+- Non-file URI schemes such as `git:` and virtual documents are skipped by default.
+
+## Why Counts May Differ From Cursor
+
+Cursor does not expose a single stable tokenizer for extensions. Actual Cursor requests can include hidden context such as rules, chat history, neighboring files, recent edits, tool results, or model-specific prompt wrappers.
+
+This extension counts the text you are viewing with an OpenAI-compatible tokenizer. It is useful for estimating file and selection size, not for reconstructing Cursor's full prompt.
+
+## Features
+
+- Status bar token count for the active file.
+- Selection-aware counting when text is selected.
+- Command Palette actions:
+  - `Local Token Counter: Count Active File`
+  - `Local Token Counter: Count Selection`
+  - `Local Token Counter: Choose Counter Source`
+- Configurable OpenAI-compatible encodings:
+  - `gpt2`
+  - `r50k_base`
+  - `p50k_base`
+  - `p50k_edit`
+  - `cl100k_base`
+  - `o200k_base`
+- Model mappings for current OpenAI-style models that use `o200k_base`.
+
+## Development
+
+Install dependencies:
+
+```sh
+npm install
+```
+
+Compile:
+
+```sh
+npm run compile
+```
+
+Run tests:
+
+```sh
+npm test
+```
+
+Check dependencies:
+
+```sh
+npm run audit
+```
+
+To run locally, open this folder in Cursor or VS Code and launch `Run Extension` from the debugger.
+
+## Settings
+
+- `localTokenCounter.countingMode`: `encoding` or `model`.
+- `localTokenCounter.encoding`: tokenizer encoding used in encoding mode.
+- `localTokenCounter.model`: model mapping used in model mode.
+- `localTokenCounter.countSelections`: count selected text instead of the full file when a selection is active.
+- `localTokenCounter.countUntitled`: count untitled editors.
+- `localTokenCounter.countNonFileSchemes`: include virtual and non-file documents.
+- `localTokenCounter.displayOnRightSide`: show the status bar item on the right.
+- `localTokenCounter.debounceMs`: update delay for normal files.
+- `localTokenCounter.largeFileDebounceMs`: update delay for large files.
+- `localTokenCounter.largeFileCharThreshold`: character threshold for large-file debounce.
+
+## Dependency Notes
+
+Runtime dependency:
+
+- `tiktoken@1.0.22`, exact pinned in `package.json` and `package-lock.json`.
+
+Why this dependency:
+
+- It supports OpenAI-compatible encodings locally.
+- It has zero npm runtime dependencies.
+- It is MIT licensed.
+- Public package metadata and vulnerability databases checked during planning reported no known direct vulnerabilities for the pinned version.
+
+Tradeoff:
+
+- `tiktoken` ships a WASM tokenizer. This should be verified in the Extension Development Host and again before packaging a `.vsix`.
+
+Fallback if WASM packaging becomes a problem:
+
+- `js-tiktoken@1.0.21`, with `base64-js@1.5.1` pinned via lockfile. This has a larger JavaScript footprint and one runtime dependency, so it is not the default.
