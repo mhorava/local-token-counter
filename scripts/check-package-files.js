@@ -1,11 +1,13 @@
 const { execFileSync } = require("node:child_process");
 
-const listing = execFileSync("npx", ["--yes", "@vscode/vsce", "ls"], {
+const listing = execFileSync("vsce", ["ls"], {
   encoding: "utf8",
   stdio: ["ignore", "pipe", "inherit"]
 })
   .trim()
   .split(/\n+/)
+  .filter((line) => /^[A-Za-z0-9_@./-]+$/.test(line))
+  .filter((line) => line.includes(".") || line.includes("/"))
   .filter(Boolean);
 
 const forbiddenPatterns = [

@@ -171,6 +171,7 @@
   "devDependencies": {
     "@types/node": "22.15.3",
     "@types/vscode": "1.80.0",
+    "@vscode/vsce": "2.25.0",
     "typescript": "5.8.3"
   }
 }

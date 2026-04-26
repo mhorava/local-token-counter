@@ -124,6 +124,8 @@ npm run release:check
 
 The package should contain only the compiled extension, production dependencies included by `vsce`, and public metadata such as `README.md`. Review the dependency files in the listing too; production dependency contents can change after dependency updates.
 
+The release gate uses the exact-pinned local `@vscode/vsce` dev dependency so package listing checks do not resolve an unpinned tool at release time.
+
 ## Workspace Trust And Remote Workspaces
 
 Local Token Counter declares support for untrusted workspaces because it only reads editor text for local token counting. It does not execute workspace code, write files, or transmit file content.
@@ -165,7 +167,7 @@ Tradeoff:
 
 - `tiktoken` ships a WASM tokenizer. The WASM module is loaded from the installed package by the extension host and does not give the extension any additional file, network, shell, or environment access.
 - The extension intentionally imports the package root, not `tiktoken/load`. `tiktoken/load` can fetch tokenizer data and must not be introduced without a separate privacy review.
-- Any tokenizer dependency update must re-run `npm run release:check`, inspect `npm ls --all`, and review `npx --yes @vscode/vsce ls` because production dependency files can change between versions.
+- Any tokenizer dependency update must re-run `npm run release:check`, inspect `npm ls --all`, and review the local `vsce ls` output because production dependency files can change between versions.
 
 Fallback if WASM packaging becomes a problem:
 
