@@ -60,6 +60,21 @@ npm run audit
 
 To run locally, open this folder in Cursor or VS Code and launch `Run Extension` from the debugger.
 
+## Packaging
+
+The extension uses the conventional VS Code packaging flow: `vsce` includes production dependencies and `.vscodeignore` excludes local-only files. This project does not use a `package.json` `files` allowlist, so `.vscodeignore` and package inspection are the source of truth for what ships.
+
+The ignore list must cover internal plans, generated packages, env files, source maps, tests, git metadata, and other development artifacts.
+
+Before sharing or publishing a `.vsix`, inspect the exact package contents:
+
+```sh
+npm test
+npx --yes @vscode/vsce ls
+```
+
+The package should contain only the compiled extension, production dependencies included by `vsce`, and public metadata such as `README.md`. Review the dependency files in the listing too; production dependency contents can change after dependency updates.
+
 ## Settings
 
 - `localTokenCounter.countingMode`: `encoding` or `model`.
