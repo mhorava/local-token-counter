@@ -1,3 +1,5 @@
+import type { TiktokenEncoding, TiktokenModel } from "tiktoken";
+
 export const SUPPORTED_ENCODINGS = [
   "gpt2",
   "r50k_base",
@@ -5,7 +7,7 @@ export const SUPPORTED_ENCODINGS = [
   "p50k_edit",
   "cl100k_base",
   "o200k_base"
-] as const;
+] as const satisfies readonly TiktokenEncoding[];
 
 export const SUPPORTED_MODELS = [
   "gpt-4o-mini",
@@ -14,7 +16,7 @@ export const SUPPORTED_MODELS = [
   "gpt-4.1",
   "gpt-5-mini",
   "gpt-5"
-] as const;
+] as const satisfies readonly TiktokenModel[];
 
 export type CountingMode = "encoding" | "model";
 export type SupportedEncoding = (typeof SUPPORTED_ENCODINGS)[number];
@@ -47,33 +49,3 @@ export const DEFAULT_COUNTER_CONFIG: CounterConfig = {
   largeFileCharThreshold: 60000,
   maxFileCharCount: 2000000
 };
-
-export function getActiveEncoding(config: CounterConfig): SupportedEncoding {
-  if (config.countingMode === "encoding") {
-    return config.encoding;
-  }
-
-  if (config.countingMode === "model") {
-    return getEncodingForModel(config.model);
-  }
-
-  return assertNever(config.countingMode);
-}
-
-export function getEncodingForModel(model: SupportedModel): SupportedEncoding {
-  switch (model) {
-    case "gpt-4o-mini":
-    case "gpt-4o":
-    case "gpt-4.1-mini":
-    case "gpt-4.1":
-    case "gpt-5-mini":
-    case "gpt-5":
-      return "o200k_base";
-    default:
-      return assertNever(model);
-  }
-}
-
-function assertNever(value: never): never {
-  throw new Error(`Unhandled value: ${String(value)}`);
-}

@@ -3,10 +3,10 @@ import { afterEach, describe, it } from "node:test";
 
 import {
   DEFAULT_COUNTER_CONFIG,
-  getEncodingForModel,
+  SUPPORTED_ENCODINGS,
   SUPPORTED_MODELS
 } from "../src/configValues";
-import { countTokenSegments, countTokens, disposeTokenizers } from "../src/tokenizer";
+import { countTokenSegments, countTokens, disposeTokenizers, getEncodingForModel } from "../src/tokenizer";
 
 afterEach(() => {
   disposeTokenizers();
@@ -47,9 +47,9 @@ describe("tokenizer", () => {
     assert.notEqual(segmented.tokenCount, newlineJoined.tokenCount);
   });
 
-  it("maps all supported OpenAI models to o200k_base for local counting", () => {
+  it("resolves all supported model dropdown values through local tiktoken mappings", () => {
     for (const model of SUPPORTED_MODELS) {
-      assert.equal(getEncodingForModel(model), "o200k_base");
+      assert.ok(SUPPORTED_ENCODINGS.includes(getEncodingForModel(model)));
     }
   });
 

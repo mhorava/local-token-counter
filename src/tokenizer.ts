@@ -1,7 +1,6 @@
-import { get_encoding, Tiktoken } from "tiktoken";
+import { get_encoding, get_encoding_name_for_model, Tiktoken } from "tiktoken";
 
-import { getActiveEncoding } from "./configValues";
-import type { CounterConfig, SupportedEncoding } from "./configValues";
+import type { CounterConfig, SupportedEncoding, SupportedModel } from "./configValues";
 
 const encoders = new Map<SupportedEncoding, Tiktoken>();
 
@@ -33,6 +32,10 @@ export function countTokenSegments(texts: readonly string[], config: CounterConf
   };
 }
 
+export function getEncodingForModel(model: SupportedModel): SupportedEncoding {
+  return get_encoding_name_for_model(model);
+}
+
 export function disposeTokenizers(): void {
   for (const encoder of encoders.values()) {
     encoder.free();
@@ -51,4 +54,12 @@ function getCachedEncoder(encoding: SupportedEncoding): Tiktoken {
   const encoder = get_encoding(encoding);
   encoders.set(encoding, encoder);
   return encoder;
+}
+
+function getActiveEncoding(config: CounterConfig): SupportedEncoding {
+  if (config.countingMode === "encoding") {
+    return config.encoding;
+  }
+
+  return getEncodingForModel(config.model);
 }

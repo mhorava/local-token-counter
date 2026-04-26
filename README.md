@@ -38,7 +38,7 @@ When the extension reports text length, it labels that value as UTF-16 code unit
   - `p50k_edit`
   - `cl100k_base`
   - `o200k_base`
-- Model mappings for current OpenAI-style models that use `o200k_base`.
+- Fixed model dropdown backed by the pinned local `tiktoken` model-to-encoding mapping.
 
 ## Development
 
@@ -87,7 +87,7 @@ The package should contain only the compiled extension, production dependencies 
 
 - `localTokenCounter.countingMode`: `encoding` or `model`.
 - `localTokenCounter.encoding`: tokenizer encoding used in encoding mode.
-- `localTokenCounter.model`: model mapping used in model mode.
+- `localTokenCounter.model`: fixed model dropdown used in model mode. Model values are resolved locally through the pinned `tiktoken` package.
 - `localTokenCounter.countSelections`: count selected text instead of the full file when a selection is active.
 - `localTokenCounter.countUntitled`: count untitled editors.
 - `localTokenCounter.countNonFileSchemes`: include virtual and non-file documents.

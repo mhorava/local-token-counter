@@ -13,8 +13,6 @@ import type { CounterConfig } from "./configValues";
 
 export {
   DEFAULT_COUNTER_CONFIG,
-  getActiveEncoding,
-  getEncodingForModel,
   SUPPORTED_ENCODINGS,
   SUPPORTED_MODELS
 } from "./configValues";
