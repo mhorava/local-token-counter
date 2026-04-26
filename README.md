@@ -95,6 +95,8 @@ The package should contain only the compiled extension, production dependencies 
 - `localTokenCounter.largeFileCharThreshold`: character threshold for large-file debounce.
 - `localTokenCounter.maxFileCharCount`: maximum UTF-16 code units counted automatically for a full file or selection.
 
+`Local Token Counter: Choose Counter Source` asks whether to save the source in workspace settings or user settings when a workspace is open. The explicit `Local Token Counter: Count Selection` command always counts the current selection; `localTokenCounter.countSelections` only controls the automatic status bar behavior.
+
 ## Dependency Notes
 
 Runtime dependency:

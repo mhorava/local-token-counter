@@ -34,6 +34,10 @@ interface CounterSourcePick extends vscode.QuickPickItem {
   readonly value: SupportedEncoding | SupportedModel;
 }
 
+interface ConfigurationTargetPick extends vscode.QuickPickItem {
+  readonly target: vscode.ConfigurationTarget;
+}
+
 const TOKEN_COUNT_FAILED_MESSAGE =
   "Local Token Counter: token counting failed. The tokenizer could not process this text.";
 
@@ -175,13 +179,26 @@ class LocalTokenCounterController implements vscode.Disposable {
       return;
     }
 
-    const config = vscode.workspace.getConfiguration("localTokenCounter");
-    await config.update("countingMode", picked.mode, vscode.ConfigurationTarget.Global);
+    const target = await pickConfigurationTarget();
 
-    if (picked.mode === "encoding") {
-      await config.update("encoding", picked.value, vscode.ConfigurationTarget.Global);
-    } else {
-      await config.update("model", picked.value, vscode.ConfigurationTarget.Global);
+    if (target === undefined) {
+      return;
+    }
+
+    try {
+      const config = vscode.workspace.getConfiguration("localTokenCounter");
+      await config.update("countingMode", picked.mode, target);
+
+      if (picked.mode === "encoding") {
+        await config.update("encoding", picked.value, target);
+      } else {
+        await config.update("model", picked.value, target);
+      }
+    } catch {
+      void vscode.window.showWarningMessage(
+        "Local Token Counter: unable to update settings. Your workspace or user settings may be read-only."
+      );
+      return;
     }
 
     this.scheduleUpdate();
@@ -388,6 +405,36 @@ function buildCounterSourcePicks(config: CounterConfig): CounterSourcePick[] {
   });
 
   return [...encodingPicks, ...modelPicks];
+}
+
+async function pickConfigurationTarget(): Promise<vscode.ConfigurationTarget | undefined> {
+  if (vscode.workspace.workspaceFolders === undefined || vscode.workspace.workspaceFolders.length === 0) {
+    return vscode.ConfigurationTarget.Global;
+  }
+
+  const picked = await vscode.window.showQuickPick(buildConfigurationTargetPicks(), {
+    title: "Choose where to save Local Token Counter settings",
+    placeHolder: "Workspace settings affect only this workspace. User settings affect all workspaces."
+  });
+
+  return picked?.target;
+}
+
+function buildConfigurationTargetPicks(): ConfigurationTargetPick[] {
+  return [
+    {
+      label: "Workspace",
+      description: "recommended for project-specific model assumptions",
+      detail: "Save the token counter source in this workspace only.",
+      target: vscode.ConfigurationTarget.Workspace
+    },
+    {
+      label: "User",
+      description: "all workspaces",
+      detail: "Save the token counter source globally for your Cursor/VS Code profile.",
+      target: vscode.ConfigurationTarget.Global
+    }
+  ];
 }
 
 function formatStatusText(tokenCount: number, scope: TextToCount["scope"]): string {
