@@ -135,7 +135,10 @@
     "test": "npm run compile && node --test \"out/test/**/*.test.js\"",
     "audit": "npm audit",
     "audit:prod": "npm audit --omit=dev",
-    "vscode:prepublish": "npm run compile"
+    "check:source-policy": "node scripts/check-source-policy.js",
+    "check:package-files": "node scripts/check-package-files.js",
+    "release:check": "npm test && npm run audit:prod && npm run check:source-policy && npm run check:package-files",
+    "vscode:prepublish": "npm test"
   },
   "dependencies": {
     "tiktoken": "1.0.22"

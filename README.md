@@ -66,6 +66,12 @@ Check dependencies:
 npm run audit
 ```
 
+Run the full local release gate:
+
+```sh
+npm run release:check
+```
+
 To run locally, open this folder in Cursor or VS Code and launch `Run Extension` from the debugger.
 
 ## Packaging
@@ -77,8 +83,7 @@ The ignore list must cover internal plans, generated packages, env files, source
 Before sharing or publishing a `.vsix`, inspect the exact package contents:
 
 ```sh
-npm test
-npx --yes @vscode/vsce ls
+npm run release:check
 ```
 
 The package should contain only the compiled extension, production dependencies included by `vsce`, and public metadata such as `README.md`. Review the dependency files in the listing too; production dependency contents can change after dependency updates.
