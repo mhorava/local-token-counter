@@ -3,7 +3,8 @@ import { afterEach, describe, it } from "node:test";
 
 import {
   DEFAULT_COUNTER_CONFIG,
-  getEncodingForModel
+  getEncodingForModel,
+  SUPPORTED_MODELS
 } from "../src/configValues";
 import { countTokenSegments, countTokens, disposeTokenizers } from "../src/tokenizer";
 
@@ -46,9 +47,10 @@ describe("tokenizer", () => {
     assert.notEqual(segmented.tokenCount, newlineJoined.tokenCount);
   });
 
-  it("maps supported OpenAI models to o200k_base for local counting", () => {
-    assert.equal(getEncodingForModel("gpt-4o-mini"), "o200k_base");
-    assert.equal(getEncodingForModel("gpt-5"), "o200k_base");
+  it("maps all supported OpenAI models to o200k_base for local counting", () => {
+    for (const model of SUPPORTED_MODELS) {
+      assert.equal(getEncodingForModel(model), "o200k_base");
+    }
   });
 
   it("counts through model mode without making network calls", () => {
