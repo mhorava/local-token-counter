@@ -12,10 +12,10 @@ import {
 } from "./configValues";
 import type { CounterConfig, CountingMode, SupportedEncoding, SupportedModel } from "./configValues";
 import { canCountDocument, PRIVACY_SUMMARY } from "./privacy";
-import { countTokens, disposeTokenizers, TokenCountResult } from "./tokenizer";
+import { countTokenSegments, disposeTokenizers, TokenCountResult } from "./tokenizer";
 
 interface TextToCount {
-  readonly text: string;
+  readonly texts: readonly string[];
   readonly scope: "file" | "selection";
 }
 
@@ -116,7 +116,7 @@ class LocalTokenCounterController implements vscode.Disposable {
     }
 
     try {
-      const result = countTokens(textDecision.value.text, config);
+      const result = countTokenSegments(textDecision.value.texts, config);
       void vscode.window.showInformationMessage(formatMessage("Active file", result, config));
       this.updateStatusBar();
     } catch {
@@ -155,7 +155,7 @@ class LocalTokenCounterController implements vscode.Disposable {
     }
 
     try {
-      const result = countTokens(textDecision.value.text, config);
+      const result = countTokenSegments(textDecision.value.texts, config);
       void vscode.window.showInformationMessage(formatMessage("Selection", result, config));
       this.updateStatusBar();
     } catch {
@@ -231,7 +231,7 @@ class LocalTokenCounterController implements vscode.Disposable {
       }
 
       const textToCount = textDecision.value;
-      const result = countTokens(textToCount.text, config);
+      const result = countTokenSegments(textToCount.texts, config);
       statusBarItem.text = formatStatusText(result.tokenCount, textToCount.scope);
       statusBarItem.tooltip = formatTooltip(result, config, textToCount.scope);
       statusBarItem.command = "localTokenCounter.chooseCounterSource";
@@ -277,30 +277,31 @@ function getFullDocumentTextToCount(document: vscode.TextDocument, config: Count
     return countabilityToTextDecision(lengthDecision);
   }
 
-  return buildTextDecision(document.getText(), "file");
+  return buildTextDecision([document.getText()], "file");
 }
 
 function getSelectionTextToCount(editor: vscode.TextEditor, config: CounterConfig): TextToCountDecision {
-  const selectedText = getSelectedText(editor);
+  const selectedTexts = getSelectedTexts(editor);
+  const selectedCodeUnitCount = selectedTexts.reduce((total, text) => total + text.length, 0);
 
-  if (selectedText.length === 0) {
+  if (selectedCodeUnitCount === 0) {
     return {
       ok: false,
       message: "No selected text."
     };
   }
 
-  const lengthDecision = canCountTextLength(selectedText.length, config.maxFileCharCount, "selection");
+  const lengthDecision = canCountTextLength(selectedCodeUnitCount, config.maxFileCharCount, "selection");
 
   if (!lengthDecision.ok) {
     return countabilityToTextDecision(lengthDecision);
   }
 
-  return buildTextDecision(selectedText, "selection");
+  return buildTextDecision(selectedTexts, "selection");
 }
 
-function buildTextDecision(text: string, scope: TextScope): TextToCountDecision {
-  const contentDecision = canCountTextContent(text, scope);
+function buildTextDecision(texts: readonly string[], scope: TextScope): TextToCountDecision {
+  const contentDecision = canCountSegmentsContent(texts, scope);
 
   if (!contentDecision.ok) {
     return countabilityToTextDecision(contentDecision);
@@ -309,10 +310,22 @@ function buildTextDecision(text: string, scope: TextScope): TextToCountDecision 
   return {
     ok: true,
     value: {
-      text,
+      texts,
       scope
     }
   };
+}
+
+function canCountSegmentsContent(texts: readonly string[], scope: TextScope): CountabilityDecision {
+  for (const text of texts) {
+    const decision = canCountTextContent(text, scope);
+
+    if (!decision.ok) {
+      return decision;
+    }
+  }
+
+  return { ok: true };
 }
 
 function countabilityToTextDecision(decision: CountabilityDecision): TextToCountDecision {
@@ -326,11 +339,10 @@ function countabilityToTextDecision(decision: CountabilityDecision): TextToCount
   };
 }
 
-function getSelectedText(editor: vscode.TextEditor): string {
+function getSelectedTexts(editor: vscode.TextEditor): string[] {
   return editor.selections
     .filter((selection) => !selection.isEmpty)
-    .map((selection) => editor.document.getText(selection))
-    .join("\n");
+    .map((selection) => editor.document.getText(selection));
 }
 
 function hasSelectedText(editor: vscode.TextEditor): boolean {
@@ -379,8 +391,8 @@ function buildCounterSourcePicks(config: CounterConfig): CounterSourcePick[] {
 }
 
 function formatStatusText(tokenCount: number, scope: TextToCount["scope"]): string {
-  const label = scope === "selection" ? "selected" : "tokens";
-  return `$(symbol-number) ${formatInteger(tokenCount)} ${label}`;
+  const suffix = scope === "selection" ? " selected" : "";
+  return `$(symbol-number) ${formatInteger(tokenCount)} tokens${suffix}`;
 }
 
 function formatTooltip(result: TokenCountResult, config: CounterConfig, scope: TextToCount["scope"]): string {
@@ -391,7 +403,7 @@ function formatTooltip(result: TokenCountResult, config: CounterConfig, scope: T
 
   return [
     `${formatInteger(result.tokenCount)} tokens in ${scope}`,
-    `${formatInteger(result.characterCount)} characters`,
+    `${formatInteger(result.codeUnitCount)} UTF-16 code units`,
     `Source: ${source}`,
     "",
     PRIVACY_SUMMARY
@@ -404,7 +416,7 @@ function formatMessage(label: string, result: TokenCountResult, config: CounterC
       ? config.encoding
       : `${config.model} (${result.encoding})`;
 
-  return `${label}: ${formatInteger(result.tokenCount)} tokens, ${formatInteger(result.characterCount)} characters via ${source}.`;
+  return `${label}: ${formatInteger(result.tokenCount)} tokens, ${formatInteger(result.codeUnitCount)} UTF-16 code units via ${source}.`;
 }
 
 function formatInteger(value: number): string {

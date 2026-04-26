@@ -7,18 +7,28 @@ const encoders = new Map<SupportedEncoding, Tiktoken>();
 
 export interface TokenCountResult {
   readonly tokenCount: number;
-  readonly characterCount: number;
+  readonly codeUnitCount: number;
   readonly encoding: SupportedEncoding;
 }
 
 export function countTokens(text: string, config: CounterConfig): TokenCountResult {
+  return countTokenSegments([text], config);
+}
+
+export function countTokenSegments(texts: readonly string[], config: CounterConfig): TokenCountResult {
   const encoding = getActiveEncoding(config);
   const encoder = getCachedEncoder(encoding);
-  const tokens = encoder.encode_ordinary(text);
+  let tokenCount = 0;
+  let codeUnitCount = 0;
+
+  for (const text of texts) {
+    tokenCount += encoder.encode_ordinary(text).length;
+    codeUnitCount += text.length;
+  }
 
   return {
-    tokenCount: tokens.length,
-    characterCount: text.length,
+    tokenCount,
+    codeUnitCount,
     encoding
   };
 }

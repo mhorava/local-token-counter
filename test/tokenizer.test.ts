@@ -5,7 +5,7 @@ import {
   DEFAULT_COUNTER_CONFIG,
   getEncodingForModel
 } from "../src/configValues";
-import { countTokens, disposeTokenizers } from "../src/tokenizer";
+import { countTokenSegments, countTokens, disposeTokenizers } from "../src/tokenizer";
 
 afterEach(() => {
   disposeTokenizers();
@@ -16,7 +16,7 @@ describe("tokenizer", () => {
     const result = countTokens("", DEFAULT_COUNTER_CONFIG);
 
     assert.equal(result.tokenCount, 0);
-    assert.equal(result.characterCount, 0);
+    assert.equal(result.codeUnitCount, 0);
     assert.equal(result.encoding, "cl100k_base");
   });
 
@@ -24,7 +24,7 @@ describe("tokenizer", () => {
     const result = countTokens("hello world", DEFAULT_COUNTER_CONFIG);
 
     assert.equal(result.tokenCount, 2);
-    assert.equal(result.characterCount, 11);
+    assert.equal(result.codeUnitCount, 11);
     assert.equal(result.encoding, "cl100k_base");
   });
 
@@ -32,9 +32,18 @@ describe("tokenizer", () => {
     const text = "docs mention <|endoftext|> and <|im_start|> markers";
     const result = countTokens(text, DEFAULT_COUNTER_CONFIG);
 
-    assert.equal(result.characterCount, text.length);
+    assert.equal(result.codeUnitCount, text.length);
     assert.equal(result.encoding, "cl100k_base");
     assert.ok(result.tokenCount > 0);
+  });
+
+  it("counts multiple selected ranges without injecting separator tokens", () => {
+    const segmented = countTokenSegments(["hello", "world"], DEFAULT_COUNTER_CONFIG);
+    const newlineJoined = countTokens("hello\nworld", DEFAULT_COUNTER_CONFIG);
+
+    assert.equal(segmented.codeUnitCount, 10);
+    assert.equal(segmented.tokenCount, 2);
+    assert.notEqual(segmented.tokenCount, newlineJoined.tokenCount);
   });
 
   it("maps supported OpenAI models to o200k_base for local counting", () => {

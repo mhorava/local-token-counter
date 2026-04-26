@@ -19,6 +19,8 @@ Literal tokenizer control strings in files, such as `<|endoftext|>`, are counted
 
 Very large files and binary-like buffers are skipped automatically to keep the editor responsive. You can raise or lower the automatic file-size limit with `localTokenCounter.maxFileCharCount`.
 
+When the extension reports text length, it labels that value as UTF-16 code units because that is the unit VS Code and JavaScript use for editor text offsets. Multi-cursor selections are counted range-by-range, so the extension does not add newline tokens between selected ranges.
+
 ## Features
 
 - Status bar token count for the active file.
