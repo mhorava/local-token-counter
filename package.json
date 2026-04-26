@@ -162,8 +162,11 @@
     "audit:prod": "npm audit --omit=dev",
     "check:source-policy": "node scripts/check-source-policy.js",
     "check:package-files": "node scripts/check-package-files.js",
-    "release:check": "npm test && npm run audit:prod && npm run check:source-policy && npm run check:package-files",
-    "vscode:prepublish": "npm test"
+    "prepublish:verify": "npm test && npm run audit:prod && npm run check:source-policy",
+    "release:check": "npm run prepublish:verify && npm run check:package-files",
+    "package:vsix": "npm run release:check && vsce package",
+    "publish:marketplace": "npm run release:check && vsce publish",
+    "vscode:prepublish": "npm run prepublish:verify"
   },
   "dependencies": {
     "tiktoken": "1.0.22"

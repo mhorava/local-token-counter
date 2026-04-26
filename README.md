@@ -108,6 +108,18 @@ Run the full local release gate:
 npm run release:check
 ```
 
+Package a VSIX through the checked release path:
+
+```sh
+npm run package:vsix
+```
+
+Publish through the checked Marketplace path:
+
+```sh
+npm run publish:marketplace
+```
+
 To run locally, open this folder in Cursor or VS Code and launch `Run Extension` from the debugger.
 
 ## Packaging
@@ -125,6 +137,8 @@ npm run release:check
 The package should contain only the compiled extension, production dependencies included by `vsce`, and public metadata such as `README.md`. Review the dependency files in the listing too; production dependency contents can change after dependency updates.
 
 The release gate uses the exact-pinned local `@vscode/vsce` dev dependency so package listing checks do not resolve an unpinned tool at release time.
+
+Use `npm run package:vsix` and `npm run publish:marketplace` instead of invoking `vsce package` or `vsce publish` directly. The direct `vsce` commands run `vscode:prepublish`, but the project scripts also run the package-file boundary check before packaging or publishing.
 
 ## Workspace Trust And Remote Workspaces
 
