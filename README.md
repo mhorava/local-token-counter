@@ -83,6 +83,14 @@ npx --yes @vscode/vsce ls
 
 The package should contain only the compiled extension, production dependencies included by `vsce`, and public metadata such as `README.md`. Review the dependency files in the listing too; production dependency contents can change after dependency updates.
 
+## Workspace Trust And Remote Workspaces
+
+Local Token Counter declares support for untrusted workspaces because it only reads editor text for local token counting. It does not execute workspace code, write files, or transmit file content.
+
+The extension also declares virtual workspace support. Non-file URI schemes, including virtual and remote documents, are still skipped by default unless `localTokenCounter.countNonFileSchemes` is enabled.
+
+In remote setups, Cursor or VS Code chooses the extension host where the extension runs. Local Token Counter does not add its own network transfer of file contents.
+
 ## Settings
 
 - `localTokenCounter.countingMode`: `encoding` or `model`.
