@@ -16,12 +16,21 @@
   "qna": "false",
   "keywords": [
     "tokens",
+    "token-count",
     "tokenizer",
     "tiktoken",
     "openai",
+    "llm",
+    "ai",
+    "privacy",
+    "offline",
     "cursor",
     "local"
   ],
+  "galleryBanner": {
+    "color": "#1E1E1E",
+    "theme": "dark"
+  },
   "engines": {
     "vscode": "^1.80.0"
   },

@@ -2,6 +2,18 @@
 
 Local Token Counter is a Cursor/VS Code extension that counts tokens for the active editor or current selection using OpenAI-compatible tokenizers.
 
+## Marketplace Summary
+
+Use Local Token Counter when you want a quick, local estimate of how large a file or selection is for OpenAI-compatible tokenizer budgets. It is designed for developers working with prompts, AI codebases, Markdown docs, fixtures, and tokenizer-related source files.
+
+Highlights:
+
+- Local-only counting in the extension host.
+- Status bar count for the active file or selected text.
+- Fixed encoding and model-source picker.
+- Conservative skips for oversized or binary-like content.
+- No telemetry, remote logging, or API-backed token counting.
+
 The first version is intentionally local-only:
 
 - File contents are read from the editor extension host.
@@ -50,6 +62,19 @@ When the extension reports text length, it labels that value as UTF-16 code unit
 - Fixed model dropdown backed by the pinned local `tiktoken` model-to-encoding mapping.
 
 The extension activates after editor startup so the status bar count is available without running a command first.
+
+## Privacy Summary
+
+Local Token Counter does not send file contents, selections, filenames, workspace paths, telemetry, or usage data to external services. Counting happens locally with the pinned `tiktoken` package.
+
+The extension does not attempt to describe or control unrelated Cursor or VS Code features. If your editor, sync settings, AI features, or other extensions transmit data, those behaviors are separate from Local Token Counter.
+
+## Limitations
+
+- Counts are tokenizer estimates for the text shown in the editor, not full Cursor prompt-size measurements.
+- Cursor may include hidden context such as rules, chat history, tool results, surrounding files, or model-specific prompt wrappers.
+- Model mode uses the pinned local `tiktoken` model-to-encoding mapping. If a model is not represented by the dropdown, choose the closest explicit encoding instead.
+- Very large files and binary-like buffers are skipped by default for responsiveness.
 
 ## Development
 
