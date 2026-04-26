@@ -76,7 +76,10 @@ class LocalTokenCounterController implements vscode.Disposable {
       }),
       vscode.workspace.onDidChangeConfiguration((event) => {
         if (event.affectsConfiguration("localTokenCounter")) {
-          this.recreateStatusBarItem();
+          if (event.affectsConfiguration("localTokenCounter.displayOnRightSide")) {
+            this.recreateStatusBarItem();
+          }
+
           this.scheduleUpdate();
         }
       })
