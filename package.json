@@ -7,7 +7,7 @@
   "license": "MIT",
   "private": true,
   "engines": {
-    "vscode": "^1.90.0"
+    "vscode": "^1.80.0"
   },
   "categories": [
     "Other"
@@ -145,7 +145,7 @@
   },
   "devDependencies": {
     "@types/node": "22.15.3",
-    "@types/vscode": "1.90.0",
+    "@types/vscode": "1.80.0",
     "typescript": "5.8.3"
   }
 }
