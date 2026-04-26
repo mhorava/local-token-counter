@@ -40,6 +40,8 @@ When the extension reports text length, it labels that value as UTF-16 code unit
   - `o200k_base`
 - Fixed model dropdown backed by the pinned local `tiktoken` model-to-encoding mapping.
 
+The extension activates after editor startup so the status bar count is available without running a command first.
+
 ## Development
 
 Install dependencies:
