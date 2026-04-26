@@ -60,8 +60,16 @@ class LocalTokenCounterController implements vscode.Disposable {
   public constructor() {
     this.subscriptions.push(
       vscode.window.onDidChangeActiveTextEditor(() => this.scheduleUpdate()),
-      vscode.window.onDidChangeTextEditorSelection(() => this.scheduleUpdate()),
-      vscode.workspace.onDidChangeTextDocument((event) => this.scheduleUpdate(event.document)),
+      vscode.window.onDidChangeTextEditorSelection((event) => {
+        if (event.textEditor === vscode.window.activeTextEditor) {
+          this.scheduleUpdate(event.textEditor.document);
+        }
+      }),
+      vscode.workspace.onDidChangeTextDocument((event) => {
+        if (event.document === vscode.window.activeTextEditor?.document) {
+          this.scheduleUpdate(event.document);
+        }
+      }),
       vscode.workspace.onDidChangeConfiguration((event) => {
         if (event.affectsConfiguration("localTokenCounter")) {
           this.recreateStatusBarItem();
