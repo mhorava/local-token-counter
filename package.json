@@ -2,7 +2,7 @@
   "name": "local-token-counter",
   "displayName": "Local Token Counter",
   "description": "Local-first token counting for the active file or selection in Cursor and VS Code.",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "mhorava",
   "license": "MIT",
   "repository": {

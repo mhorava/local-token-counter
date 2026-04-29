@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.2 - 2026-04-29
+
+- Update the Marketplace/Open VSX extension icon.
+
 ## 0.0.1 - 2026-04-26
 
 Initial public-ready local package candidate.
